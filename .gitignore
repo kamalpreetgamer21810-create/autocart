@@ -1,0 +1,8 @@
+.gradle/
+.gradle-home/
+.tmp/
+build/
+extracted/
+mappings/
+run/
+remappedSrc/
