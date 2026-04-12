@@ -36,7 +36,7 @@ When you press a configured key:
 
 ## Requirements
 
-* Minecraft 1.21.1
+* Minecraft 1.21.11
 * Fabric Loader
 * Fabric API
 
@@ -87,7 +87,7 @@ AutoCart — это PvP-мод для Minecraft, созданный для CartP
 
 ## Требования
 
-* Minecraft 1.21.1
+* Minecraft 1.21.11
 * Fabric Loader
 * Fabric API
 
