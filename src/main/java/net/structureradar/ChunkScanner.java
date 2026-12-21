@@ -51,7 +51,7 @@ final class ChunkScanner {
         ChunkSection[] sections = chunk.getSectionArray();
 
         for (StructureType type : StructureType.values()) {
-            if (!type.dimension().equals(dimension)) {
+            if (type.matcher() == null || !type.dimension().equals(dimension)) {
                 continue;
             }
 

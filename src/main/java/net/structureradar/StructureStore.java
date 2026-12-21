@@ -64,7 +64,9 @@ final class StructureStore {
     static List<Entry> nearby(String dimension, double px, double pz, int radius) {
         List<Entry> result = new ArrayList<>();
         for (Entry entry : ENTRIES) {
-            if (entry.dimension.equals(dimension) && horizontalDistance(entry, px, pz) <= radius) {
+            if (entry.dimension.equals(dimension)
+                    && entry.hits >= entry.type.minHits()
+                    && horizontalDistance(entry, px, pz) <= radius) {
                 result.add(entry);
             }
         }

@@ -39,6 +39,7 @@ public final class StructureRadarClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ChunkScanner.clear();
             StructureStore.clear();
+            TripTracker.stop();
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -46,6 +47,8 @@ public final class StructureRadarClient implements ClientModInitializer {
                 RadarHud.setEnabled(!RadarHud.enabled());
             }
             ChunkScanner.tick(client);
+            ElytraScanner.tick(client);
+            TripTracker.tick(client);
         });
 
         HudElementRegistry.addLast(Identifier.of(MOD_ID, "radar"), RadarHud::render);
@@ -56,7 +59,8 @@ public final class StructureRadarClient implements ClientModInitializer {
                             context.getSource().sendFeedback(Text.literal(
                                     "Structure Radar is " + (RadarHud.enabled() ? "ON" : "OFF")
                                             + ", radius " + RadarHud.radius() + " blocks."
-                                            + " Use /radar toggle, list, clear or radius <blocks>."));
+                                            + " Commands: toggle, list, clear, radius <blocks>,"
+                                            + " trip start [goal], trip reset, trip stop."));
                             return 1;
                         })
                         .then(ClientCommandManager.literal("toggle").executes(context -> {
@@ -83,8 +87,44 @@ public final class StructureRadarClient implements ClientModInitializer {
                                                     "Radius set to " + blocks + " blocks."));
                                             return 1;
                                         })))
+                        .then(ClientCommandManager.literal("trip")
+                                .executes(context -> {
+                                    sendTrip(context.getSource());
+                                    return 1;
+                                })
+                                .then(ClientCommandManager.literal("start")
+                                        .executes(context -> startTrip(context.getSource(), 0))
+                                        .then(ClientCommandManager.argument("goal", IntegerArgumentType.integer(10, 100000))
+                                                .executes(context -> startTrip(context.getSource(),
+                                                        IntegerArgumentType.getInteger(context, "goal")))))
+                                .then(ClientCommandManager.literal("reset")
+                                        .executes(context -> startTrip(context.getSource(), TripTracker.goal())))
+                                .then(ClientCommandManager.literal("stop").executes(context -> {
+                                    TripTracker.stop();
+                                    context.getSource().sendFeedback(Text.literal("Trip stopped."));
+                                    return 1;
+                                })))
                 )
         );
+    }
+
+    private static int startTrip(FabricClientCommandSource source, int goal) {
+        TripTracker.start(MinecraftClient.getInstance(), goal);
+        source.sendFeedback(Text.literal(goal > 0
+                ? "Trip started with a goal of " + goal + " blocks."
+                : "Trip started."));
+        return 1;
+    }
+
+    private static void sendTrip(FabricClientCommandSource source) {
+        List<String> lines = TripTracker.lines(MinecraftClient.getInstance());
+        if (lines.isEmpty()) {
+            source.sendFeedback(Text.literal("No trip running. Use /radar trip start 300 to count 300 blocks."));
+            return;
+        }
+        for (String line : lines) {
+            source.sendFeedback(Text.literal(line));
+        }
     }
 
     private static void sendList(FabricClientCommandSource source) {

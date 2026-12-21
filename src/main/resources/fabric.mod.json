@@ -3,7 +3,7 @@
   "id": "structureradar",
   "version": "${version}",
   "name": "Structure Radar",
-  "description": "Client-side HUD that lists Ancient Cities, Trial Chambers and End Ships found in the chunks your game has loaded.",
+  "description": "Client-side HUD that lists Ancient Cities, Trial Chambers, End Cities, End Ships and elytra item frames found in the chunks your game has loaded, plus a trip distance counter.",
   "authors": [
     "Structure Radar"
   ],

@@ -60,8 +60,17 @@ final class RadarHud {
             String line = entry.type.label() + "  "
                     + Math.round(entry.x) + " " + Math.round(entry.y) + " " + Math.round(entry.z)
                     + "  (" + distance + "m)";
-            context.drawTextWithShadow(font, line, 4, y, 0xFFFFFFFF);
+            context.drawTextWithShadow(font, line, 4, y, entry.type.color());
             y += 10;
+        }
+
+        List<String> trip = TripTracker.lines(client);
+        if (!trip.isEmpty()) {
+            y += 4;
+            for (String line : trip) {
+                context.drawTextWithShadow(font, line, 4, y, 0xFF55FFFF);
+                y += 10;
+            }
         }
     }
 }
